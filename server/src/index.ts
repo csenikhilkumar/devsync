@@ -2,6 +2,9 @@ import express, { type Request, type Response } from "express"
 import env from "dotenv"
 import cors from "cors"
 import { connectDB } from "./config/db.js"
+import { loginAndSignUpRoute } from "./routes/user.routes.js"
+import { errorHandler } from "./middlewares/error.middleware.js"
+import { requestLogger } from "./middlewares/logger.middleware.js"
 env.config()
 
 const app = express()
@@ -9,13 +12,15 @@ const PORT = process.env.PORT || 8080
 
 app.use(cors())
 app.use(express.json())
-app.get("/api/health",(req:Request,res:Response)=>{
+app.use(requestLogger)
+app.use("/api/v1",loginAndSignUpRoute)
+app.get("/api/v1/health/",(req:Request,res:Response)=>{
     res.status(200).json({
         message : "server succefully running"
     })
 })
 
-
+app.use(errorHandler)
 app.listen(PORT,async()=>{
     await connectDB()
     console.log(`server is running on port ${PORT}`)

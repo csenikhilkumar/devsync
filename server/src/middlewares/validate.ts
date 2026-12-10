@@ -1,5 +1,7 @@
 import { Request,Response,NextFunction } from "express";
 import {z} from "zod"
+import { ApiError } from "../utils/ApiError";
+import { StatusCodes } from "http-status-codes";
 
 export const validate = (schema : z.ZodType)=>(req:Request,res:Response,next:NextFunction) : void=>{
     const result = schema.safeParse(req.body);
@@ -10,11 +12,9 @@ export const validate = (schema : z.ZodType)=>(req:Request,res:Response,next:Nex
             field : issue.path.join("."),
             message : issue.message,
         }))
-        res.status(400).json({
-        message : "validation failed",
-        errors
-        })
-
+       
+        
+        next(new ApiError(StatusCodes.BAD_REQUEST,"Validation failed",errors))
         return;
     }
 

@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose"
+import mongoose, { Document,Schema } from "mongoose"
 import bcrypt, { genSalt } from "bcrypt"
 
 
@@ -54,7 +54,7 @@ userSchema.pre("save",async function(){
 userSchema.methods.comparePassword = async function (
     candidatePassword : string
 ) : Promise<boolean>{
-    return bcrypt.compare(candidatePassword,this.password)
+    return await bcrypt.compare(candidatePassword,this.password)
 }
 
 export const User = mongoose.model<IUser>("User",userSchema)
