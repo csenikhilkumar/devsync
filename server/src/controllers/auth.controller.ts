@@ -1,40 +1,13 @@
-import { CookieOptions, Request,Response } from "express";
-import {User, UserRole} from "../models/user"
+import {Request,Response } from "express";
+import {User} from "../models/user"
 import { asyncHandler } from "../utils/asyncHandler";
 import { LoginInput, RegisterInput, registerSchema } from "../schemas/auth.schema";
 import { ApiError } from "../utils/ApiError";
 import { StatusCodes } from "http-status-codes";
-import { generateAcessToken, generateRefreshToken } from "../utils/generateToken";
 import { ApiResponse } from "../utils/ApiResponse";
-import crypto from "crypto"
-import { saveRefreshToken } from "../utils/refreshSession";
+import { issueSessionToken, senitizeUser } from "../utils/authSession";
 
-const BASE_COOKIE_OPTION : CookieOptions = {
-    httpOnly : true,
-    secure : process.env.NODE_ENV == "production",
-    sameSite : "lax",
-    path : "/api/auth"
-};
 
-const REFRESH_COOKIE_MAX_AGE_MS =  7 * 24 * 60 * 60 * 1000;
-
-const issueSessionToken = async(
-    userId : string,
-    role : UserRole,
-    res : Response
-):Promise<string>=>{
-    const jti = crypto.randomUUID()
-    const accessToken = generateAcessToken({userId,role})
-    const refreshToken = generateRefreshToken({userId,jti})
-
-    await saveRefreshToken(userId,jti)
-
-    res.cookie("refreshToken",refreshToken,{
-        ...BASE_COOKIE_OPTION,
-        maxAge : REFRESH_COOKIE_MAX_AGE_MS
-    })
-    return accessToken
-}
 
 export const registerUser = asyncHandler(
     async(req:Request,res:Response) : Promise<void> =>{
@@ -96,24 +69,20 @@ export const loginUser = asyncHandler(async(req:Request,res:Response):Promise<vo
     }
 
 
-    const token = await generateAcessToken({
-        userId : String(user._id),
-        role : user.role
-    })
+    const token = await issueSessionToken(
+        String(user._id),
+        user.role,
+        res
+    )
 
-    const userData = {
-        id : user._id,
-        name : user.name,
-        email : user.email,
-        role : user.role
-    }
+
 
     res
     .status(StatusCodes.OK)
     .json(
         new ApiResponse(
             StatusCodes.OK,
-            {token,user : userData},
+            {token,user:senitizeUser(user)},
             "Login successFully"
             
         )
@@ -130,12 +99,7 @@ export const getMe = asyncHandler(async(req:Request,res:Response):Promise<void>=
      res.status(StatusCodes.OK).json(
         new ApiResponse(
             StatusCodes.OK,
-            {
-                id : user._id,
-                name : user.name,
-                email : user.email,
-                role : user.role
-            },
+            {user : senitizeUser(user)},
             "Current user fetched successfully"
         )
      )

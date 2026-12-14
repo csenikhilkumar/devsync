@@ -7,7 +7,7 @@ import env from "dotenv"
 env.config()
 
 
-const JWT_SECRET = process.env.JWT_SECRET
+const JWT_SECRET = process.env.JWT_ACCESS_TOKEN_SECRET
 interface AuthUserPayload {
     userId : string,
     role : UserRole
@@ -26,24 +26,22 @@ export const protect =(
     res:Response,
     next : NextFunction
 ):void=>{
-    const authHeader = req.headers.authorization
-
+    const authHeader = req.headers.authorization as string
+    console.log(authHeader)
     if(!authHeader || !authHeader.startsWith("Bearer ")){
         next(new ApiError(StatusCodes.UNAUTHORIZED,"Not authorized, no token"))
         return;
     }
-
     const token = authHeader.split(" ")[1];
     const secret = JWT_SECRET
 
     if(!secret){
-        next(new Error("JWT_SECRET is not defined in .env"))
+        next(new Error("JWT_ACCESS_TOKEN_SECRET is not defined in .env"))
         return
     }
 
     try {
         const decoded = jwt.verify(token,secret)
-
         if(typeof decoded === "string" || !decoded.userId){
             next(
                 new ApiError(StatusCodes.UNAUTHORIZED,"Not Authorized, invalid token")

@@ -7,7 +7,7 @@ interface AccessTokenPayload{
     role : string
 }
 
-interface RefreshTokenPayload{
+export interface RefreshTokenPayload{
     userId : string;
     jti : string
 }

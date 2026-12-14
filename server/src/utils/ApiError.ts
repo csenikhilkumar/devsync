@@ -10,7 +10,7 @@ export class ApiError extends Error{
 
     constructor(
         statusCode : number,
-        message :string | "something went wrong",
+        message :string ="something went wrong",
         errors : ErrorDetail[] = []
 
     ){

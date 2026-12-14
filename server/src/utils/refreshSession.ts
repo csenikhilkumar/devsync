@@ -6,7 +6,7 @@ const buildSessionKey = (userId:string,jti:string):string=>{
     return `refresh:${userId}:${jti}`;
 };
 
-export const saveRefreshToken = async(
+export const saveRefreshSession = async(
     userId : string,
     jti : string
 ) : Promise<void>=>{
@@ -15,7 +15,7 @@ export const saveRefreshToken = async(
     await redis.set(key,"valid","EX",REFRESH_TTL_SECONDS);
 };
 
-export const hasRefreshToken = async(
+export const hasRefreshSession = async(
     userId : string,
     jti : string,
 ):Promise<boolean>=>{
@@ -26,7 +26,7 @@ export const hasRefreshToken = async(
     return exists == 1;
 };
 
-export const deleteRefreshToken = async(
+export const deleteRefreshSession = async(
     userId : string,
     jti : string,
 ):Promise<void>=>{
