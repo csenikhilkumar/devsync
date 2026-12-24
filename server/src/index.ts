@@ -8,6 +8,7 @@ import { requestLogger } from "./middlewares/logger.middleware.js"
 import cookieParser from "cookie-parser"
 import { connectionRedis } from "./config/Redis.js"
 import { Logger } from "./utils/logger.js"
+import { WorkSpaceRoutes } from "./routes/workspace.routes.js"
 env.config()
 
 const app = express()
@@ -20,6 +21,7 @@ app.use(cookieParser())
 
 
 app.use("/api/v1",loginAndSignUpRoute)
+app.use("/api/v1/workspaces",WorkSpaceRoutes)
 
 
 

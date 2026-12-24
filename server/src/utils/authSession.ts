@@ -7,7 +7,7 @@ export const BASE_COOKIE_OPTION : CookieOptions = {
     httpOnly : true,
     secure : process.env.NODE_ENV == "production",
     sameSite : "lax",
-    path : "/api/auth"
+    path : "/api/v1"
 };
 const REFRESH_COOKIE_MAX_AGE_MS =  7 * 24 * 60 * 60 * 1000;
 

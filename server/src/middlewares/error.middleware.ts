@@ -3,6 +3,7 @@ import mongoose from "mongoose"
 import {ApiError} from "../utils/ApiError"
 import { StatusCodes } from "http-status-codes";
 import { object, success } from "zod";
+import { Logger } from "../utils/logger";
 
 export const errorHandler = (
     err : unknown,
@@ -11,8 +12,17 @@ export const errorHandler = (
     next : NextFunction
 ):void=>{
     if(err instanceof ApiError){
+        const location = 
+            process.env.NODe_ENV !== "production"
+            ? err.stack?.split("\n")[1]?.trim() || ""
+            : "";
+
+        Logger.warn(
+            `${err.statusCode} ${req.method} ${req.originalUrl} - ${err.message} ${ location ? `(${location})` : "" }`
+        )
         res.status(err.statusCode).json({
             success : false ,
+            message : err.message,
             errors : err.errors
         })
         return

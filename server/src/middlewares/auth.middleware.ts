@@ -39,12 +39,13 @@ export const protect =(
         next(new Error("JWT_ACCESS_TOKEN_SECRET is not defined in .env"))
         return
     }
-
     try {
+        console.log("hello")
         const decoded = jwt.verify(token,secret)
+        
         if(typeof decoded === "string" || !decoded.userId){
             next(
-                new ApiError(StatusCodes.UNAUTHORIZED,"Not Authorized, invalid token")
+                new ApiError(StatusCodes.UNAUTHORIZED,"Not Authorized, invalid Access token")
             )
             return
         }
@@ -55,8 +56,9 @@ export const protect =(
         }
         next()
     } catch (error) {
+        console.log("Jwt error",error)
         next(
-            new ApiError(StatusCodes.UNAUTHORIZED,"Not Authorized, Invalid token")
+            new ApiError(StatusCodes.UNAUTHORIZED,"Not Authorized, Invalid Access token")
         )
     }
 }

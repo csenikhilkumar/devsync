@@ -65,7 +65,7 @@ export const loginUser = asyncHandler(async(req:Request,res:Response):Promise<vo
 
     const isMatch = await user.comparePassword(candidatePassword)
     if(!isMatch){
-        throw new ApiError(StatusCodes.UNAUTHORIZED,"invalid email or password")
+        throw new ApiError(StatusCodes.UNAUTHORIZED,"invalid password")
     }
 
 
