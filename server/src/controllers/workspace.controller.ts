@@ -40,3 +40,36 @@ export const createWorkSpace = asyncHandler(
             )
     }
 )
+
+
+
+export const getMyWorkSpace = asyncHandler(
+    async(
+        req:Request,
+        res:Response
+    ):Promise<void> =>{
+        const userId = req.user?.userId
+        if(!userId){
+            throw new ApiError(StatusCodes.UNAUTHORIZED,"Not Authorized")
+        }
+        const workspaces = await Workspace.find({
+            "members.user" : new Types.ObjectId(userId)
+        })
+            .populate("owner","email name")
+            .populate("members.user","email name")
+            .sort({updatedAt : -1})
+            
+        res
+            .status(StatusCodes.OK)
+            .json(
+                new ApiResponse(
+                    StatusCodes.OK,
+                    workspaces,
+                    "Workspaces fetched successfully"
+                    
+                )
+            )
+    }
+
+    
+)

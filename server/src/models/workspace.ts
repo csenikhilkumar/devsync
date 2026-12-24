@@ -1,4 +1,4 @@
-import mongoose, { Schema, Types } from "mongoose";
+import mongoose, { Document,Schema, Types } from "mongoose";
 
 export type workspaceRole = "admin" | "owner" | "member";
 
@@ -14,7 +14,7 @@ export interface IWorkspace extends Document {
   members: IWorkspaceMember[];
 }
 
-const workspaceSchema = new mongoose.Schema(
+const workspaceSchema = new mongoose.Schema<IWorkspace>(
   {
     name: {
       type: String,
@@ -33,7 +33,7 @@ const workspaceSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    member: [
+    members: [
       {
         user: {
           type: Schema.Types.ObjectId,
@@ -52,6 +52,6 @@ const workspaceSchema = new mongoose.Schema(
 );
 
 export const Workspace = mongoose.model<IWorkspace>(
-  "worksapce",
+  "workspace",
   workspaceSchema,
 );

@@ -27,7 +27,7 @@ export const protect =(
     next : NextFunction
 ):void=>{
     const authHeader = req.headers.authorization as string
-    console.log(authHeader)
+
     if(!authHeader || !authHeader.startsWith("Bearer ")){
         next(new ApiError(StatusCodes.UNAUTHORIZED,"Not authorized, no token"))
         return;
@@ -40,7 +40,6 @@ export const protect =(
         return
     }
     try {
-        console.log("hello")
         const decoded = jwt.verify(token,secret)
         
         if(typeof decoded === "string" || !decoded.userId){
@@ -56,7 +55,6 @@ export const protect =(
         }
         next()
     } catch (error) {
-        console.log("Jwt error",error)
         next(
             new ApiError(StatusCodes.UNAUTHORIZED,"Not Authorized, Invalid Access token")
         )
