@@ -60,4 +60,4 @@ export const taskSchema = new Schema<ITask>(
 )
 
 
-export const task = mongoose.model<ITask>("tasks",taskSchema)
+export const Task = mongoose.model<ITask>("tasks",taskSchema)

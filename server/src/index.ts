@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser"
 import { connectionRedis } from "./config/Redis.js"
 import { Logger } from "./utils/logger.js"
 import { WorkSpaceRoutes } from "./routes/workspace.routes.js"
+import { TaskRouter } from "./routes/task.route.js"
 env.config()
 
 const app = express()
@@ -22,6 +23,7 @@ app.use(cookieParser())
 
 app.use("/api/v1",loginAndSignUpRoute)
 app.use("/api/v1/workspaces",WorkSpaceRoutes)
+app.use("/api/v1/workspaces/:workspaceId/tasks",TaskRouter)
 
 
 
