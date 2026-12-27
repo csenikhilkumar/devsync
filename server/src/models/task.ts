@@ -11,7 +11,7 @@ export interface ITask extends Document {
     workspace : Types.ObjectId,
     createdBy : Types.ObjectId,
     assignedTo? : Types.ObjectId,
-    dueDate : Date
+    dueDate? : Date
 
 }
 
